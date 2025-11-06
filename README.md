@@ -1,17 +1,17 @@
-# Calendar Display for Waveshare 4.2" E-Paper
+# E-Paper Multi-Plugin Display System
 
-A Python application that displays your next five Google Calendar meetings on a Waveshare 4.2 inch e-paper display, optimized for Raspberry Pi Zero 2 W.
+A Python application that displays rotating content on a Waveshare 4.2 inch e-paper display, optimized for Raspberry Pi Zero 2 W. The system supports multiple plugins including Google Calendar events, multi-city time zones, weather forecasts, and custom plugins.
 
 ## Features
 
-- 📅 Displays next 5 upcoming meetings from Google Calendar
-- 🖥️ Optimized for Waveshare 4.2" e-paper display (400x300 pixels)
-- ⚡ Low power consumption with display sleep mode
-- 🔄 Automatic periodic updates (configurable interval)
-- 🕐 Timezone-aware time display
-- 📍 Shows meeting locations when available
-- 🛡️ Error handling and graceful shutdown
-- 🚀 Easy setup with automated installation script
+- **🔌 Plugin Architecture**: Easily extensible with custom plugins
+- **📅 Google Calendar**: Displays 5 upcoming calendar events
+- **🌍 World Clock**: Shows time in NYC, LAX, Melbourne, London, and Bangalore
+- **🌤️ Weather Display**: Current and 3-day forecast for 11201 (in Celsius)
+- **🔄 Automatic Rotation**: Cycles through enabled plugins every 30 seconds
+- **⚡ Low Power**: Optimized for battery operation on Raspberry Pi Zero 2 W
+- **🛡️ Error handling and graceful shutdown
+- **🚀 Easy setup with automated installation script
 
 ## Hardware Requirements
 
@@ -101,27 +101,94 @@ pip install pytz python-dateutil spidev RPi.GPIO Pillow
 ./setup_waveshare.sh
 ```
 
-## Usage
+## Plugin Configuration
 
-### Manual Run (One-time)
+### Google Calendar Plugin
+1. Follow Google Calendar API setup to get `credentials.json`
+2. Run `python3 generate_calendar_token.py` to authorize
+3. Calendar plugin is ready to use
 
-```bash
-# Activate virtual environment
-source venv/bin/activate
+### Weather Plugin
+1. Get a free API key from [OpenWeatherMap](https://openweathermap.org/api)
+2. Edit `config.py` and set your API key:
+   ```python
+   PLUGIN_CONFIG['plugins']['weather']['api_key'] = 'your_api_key_here'
+   ```
 
-# Run the application once
-python calendar_display.py
+### Timezone Plugin
+No additional setup required - uses built-in timezone data.
+
+## Available Plugins
+
+### Calendar Plugin
+- Displays 5 upcoming Google Calendar events
+- Shows date, time, and event titles
+- Refreshes every 5 minutes
+
+### Timezone Plugin
+- Shows current time in 5 cities: NYC, LAX, Melbourne, London, Bangalore
+- Updates every minute
+- Displays date differences when applicable
+
+### Weather Plugin
+- Current temperature and conditions for ZIP code 11201
+- "Feels like" temperature and humidity
+- 3-day forecast
+- All temperatures in Celsius
+- Refreshes every 30 minutes
+
+## Creating Custom Plugins
+
+See `PLUGIN_DEVELOPMENT.md` for detailed instructions on creating your own plugins.
+
+Quick start:
+1. Copy `plugins/template_plugin.py` to `plugins/your_plugin.py`
+2. Customize the template for your needs
+3. Add your plugin to `enabled_plugins` in `config.py`
+
+## Configuration
+
+Edit `config.py` to customize:
+
+```python
+PLUGIN_CONFIG = {
+    'rotation_interval': 30,  # seconds between plugins
+    'enabled_plugins': [
+        'calendar',
+        'timezone',
+        'weather',
+        # 'your_custom_plugin'
+    ],
+    'plugins': {
+        'weather': {
+            'zip_code': '11201',
+            'api_key': 'your_openweathermap_key'
+        }
+        # Add your plugin config here
+    }
+}
 ```
 
-### Scheduled Updates
+## Usage
 
-For automatic updates every 30 minutes:
-
+### Manual Test
 ```bash
 # Activate virtual environment
 source venv/bin/activate
 
-# Run with automatic updates
+# Test individual plugins
+python test_plugins.py
+
+# Run display manager once
+python display_manager.py
+```
+
+### Scheduled Operation
+```bash
+# Activate virtual environment
+source venv/bin/activate
+
+# Run with automatic plugin rotation
 python scheduled_runner.py
 ```
 

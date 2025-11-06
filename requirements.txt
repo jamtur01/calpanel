@@ -7,3 +7,4 @@ RPi.GPIO>=0.7.0
 pytz>=2023.3
 python-dateutil>=2.8.0
 lgpio
+requests>=2.31.0

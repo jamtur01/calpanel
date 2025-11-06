@@ -42,3 +42,32 @@ FONT_SIZES = {
 HEADER_HEIGHT = 30
 MEETING_HEIGHT = 50
 MARGIN = 10
+
+# Plugin Configuration
+PLUGIN_CONFIG = {
+    'rotation_interval': 30,  # seconds between plugin rotations
+    'enabled_plugins': [
+        'calendar',
+        'timezone',
+        'weather'
+    ],
+    'plugins': {
+        'calendar': {
+            'timezone': DEFAULT_TIMEZONE,
+            # Calendar plugin uses existing credential files
+        },
+        'timezone': {
+            'cities': {
+                'NYC': 'America/New_York',
+                'LAX': 'America/Los_Angeles',
+                'MEL': 'Australia/Melbourne',
+                'LON': 'Europe/London',
+                'BLR': 'Asia/Kolkata'  # Bangalore
+            }
+        },
+        'weather': {
+            'zip_code': '11201',
+            'api_key': ''  # Set your OpenWeatherMap API key here
+        }
+    }
+}
